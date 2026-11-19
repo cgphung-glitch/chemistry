@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diatomic MO Workshop</title>
+<script>(function(){var t=null;try{t=localStorage.getItem('diatomicMO.theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+<style>
+:root{--bg:#eef3f8;--text:#193047;--card:#fff;--head:#163650;--border:#9eafbf;--btn:#e7eff8;--btntext:#15334c;--muted:#526477;--orb-bg:#f0f5fa;--orb-line:#28445f;--line:#e5ebf0;--fb:#f2f6fa;--svgbg:#f8fafc;--badge:#e2edf7;--link:#14628d;--ok:#11613b;--bad:#9d3027;--primary:#176b9d;--focus:#df9d23;--axis:#8697aa;--shadow:#12312a1a;--stat:#f2f6fa;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0e1823;--text:#dbe6f0;--card:#162636;--head:#0a2033;--border:#3d5469;--btn:#223548;--btntext:#dbe6f0;--muted:#9db0c2;--orb-bg:#1e3245;--orb-line:#8fb0cf;--line:#2a3d50;--fb:#1c2e40;--svgbg:#101c29;--badge:#25405a;--link:#6cc0ec;--ok:#5fd49a;--bad:#ff9087;--primary:#2a8dc7;--focus:#f0b34a;--axis:#6b8199;--shadow:#0006;--stat:#1c2e40;color-scheme:dark}
+:root{font-family:system-ui,sans-serif;color:var(--text);background:var(--bg)}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text)}
+header{background:var(--head);color:#fff;padding:24px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+main{max-width:1150px;margin:auto;padding:18px}h1{margin:0 0 8px;font-size:1.8rem}h2{font-size:1.2rem}
+section{background:var(--card);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 9px var(--shadow)}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end}label{display:flex;flex-direction:column;gap:5px}
+select,input,button{font:inherit;padding:9px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text)}
+select:disabled{opacity:.55;cursor:not-allowed}
+button{cursor:pointer;background:var(--btn);color:var(--btntext)}button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}button:hover{filter:brightness(.96)}
+:root[data-theme="dark"] button:hover{filter:brightness(1.15)}
+#themeBtn{background:transparent;color:#fff;border-color:#ffffff80}
+.note{font-size:.9rem;color:var(--muted);line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.orbital{display:inline-flex;align-items:center;justify-content:center;min-width:74px;min-height:48px;margin:4px;border:0;border-bottom:3px solid var(--orb-line);border-radius:0;background:var(--orb-bg);color:var(--text);font-size:1.25rem}
+.orbital:focus,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus)}
+.level{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:66px;border-bottom:1px solid var(--line)}.level span:first-child{min-width:100px}
+.feedback{white-space:pre-line;line-height:1.6;padding:12px;background:var(--fb);border-radius:6px;min-height:46px}.correct{color:var(--ok)}.wrong{color:var(--bad)}
+.answers{display:flex;flex-wrap:wrap;gap:12px;margin:15px 0}.answers input{width:120px}
+svg{width:100%;height:220px;background:var(--svgbg);border-radius:8px}svg text{fill:var(--text)}svg text.lobetxt{fill:#0b1b29}svg .axis{stroke:var(--axis)}svg .nuc{fill:var(--text)}svg .lvl{stroke:var(--text);stroke-width:3;stroke-linecap:round}
+#aoE{height:290px}
+.badge{display:inline-block;background:var(--badge);padding:6px 10px;border-radius:20px}a{color:var(--link)}details{margin-top:14px}summary{cursor:pointer}footer{padding:15px;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:var(--stat);border-radius:10px;padding:12px 14px;text-align:center}
+.stat .k{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.stat b{display:block;font-size:1.8rem;line-height:1.3}.stat small{color:var(--muted)}
+.stat.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.25);color:var(--primary)}}
+.statbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.answers .wide{flex:1 1 100%}.answers .wide input{width:100%;font-size:1.05rem}.symbtns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.symbtns button{padding:5px 12px;min-width:40px}.answers .wide .note{margin:4px 0 0}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg button:last-child{border-radius:0 6px 6px 0}.seg button[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}
+.bar{height:10px;background:var(--fb);border-radius:6px;overflow:hidden;margin:10px 0 2px}.bar>div{height:100%;background:var(--primary);width:0;transition:width .3s}
+.hud{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}.hud b{font-size:1.05rem}
+.sumgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+table.res{width:100%;border-collapse:collapse;font-size:.95rem}table.res td,table.res th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:750px){.grid{grid-template-columns:1fr}.level{flex-wrap:wrap}header{padding:18px}.stats,.sumgrid{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){.stat.pop b{animation:none}}
+</style></head><body><header><div><h1>Diatomic Molecular Orbital Workshop</h1><div>Combine atomic orbitals • construct an energy diagram • predict bonding and magnetism</div></div><button id="themeBtn" type="button" aria-pressed="false"></button></header><main>
+<section aria-label="Progress"><div class="stats">
+<div class="stat" id="stScoreBox"><span class="k">Score</span><b id="stScore">0</b><small>this session</small></div>
+<div class="stat"><span class="k">Last score</span><b id="stLast">0</b><small>previous session</small></div>
+<div class="stat" id="stHighBox"><span class="k">High score</span><b id="stHigh">0</b><small>best session</small></div>
+<div class="stat" id="stStreakBox"><span class="k">Streak</span><b id="stStreak">0</b><small id="stBest">best 0</small></div></div>
+<div class="statbtns"><button id="newSession" type="button">New session</button><button id="resetAll" type="button">Reset all progress</button></div>
+<details><summary>How scoring works</summary><p class="note">Diagram exercise (filling, bond order, unpaired electrons, magnetism, electron configuration and, for heteronuclear species, which atom's AOs the bonding MOs resemble): 12 points for a fully correct check, minus 3 for each earlier incorrect check and 2 for each hint used (minimum 2). Each exercise scores once; showing the solution scores nothing. AO combinations: 3 points when correct on the first try, 1 point after a miss; each distinct combination scores once per session. Streak counts consecutive correct answers with no incorrect check in between; any incorrect check or shown solution resets it. “New session” moves the current score into Last score. Progress is saved in this browser.</p><p class="note">Game mode: each question is worth up to 12 points with partial credit — MO diagram 4, bond order 2, unpaired electrons 2 (1 for heteronuclear species), magnetism 1, electron configuration 3 and, for heteronuclear species, polarity 1. There is one submission per question and no hints or solutions. Points count toward Score; a perfect question extends the Streak and any lost point resets it. Personal bests are kept for each category and length.</p></details></section>
+<section id="modeSec" aria-label="Category and mode"><div class="controls">
+<label>Category<select id="category"><option value="homo">Homodiatomics</option><option value="hetero">Heterodiatomics</option><option value="mix" selected>Mix (both)</option></select></label>
+<div><div class="note" id="modeLbl">Mode</div><div class="seg" role="group" aria-labelledby="modeLbl"><button type="button" id="modePractice" aria-pressed="true">Practice</button><button type="button" id="modeGame" aria-pressed="false">Game</button></div></div>
+<div id="gameOpts" class="controls" hidden><div><div class="note" id="lenLbl">Questions</div><div class="seg" role="group" aria-labelledby="lenLbl" id="lenSeg"><button type="button" data-len="5" aria-pressed="false">5</button><button type="button" data-len="10" aria-pressed="true">10</button><button type="button" data-len="15" aria-pressed="false">15</button></div></div><button type="button" id="startGame" class="primary">Start game</button></div></div>
+<div id="hud" hidden><div class="hud"><b id="hudQ"></b><span>Game points: <b id="hudPts"></b></span><span>Perfect questions: <b id="hudFull"></b></span><button type="button" id="quitGame">Quit game</button></div><div class="bar"><div id="barFill"></div></div></div>
+<p class="note" id="modeNote"></p></section>
+<section id="summarySec" hidden aria-live="polite"><h2>Game complete</h2><p id="sumMsg"></p><div class="sumgrid"><div class="stat"><span class="k">Points</span><b id="sumPts"></b></div><div class="stat"><span class="k">Accuracy</span><b id="sumPct"></b></div><div class="stat"><span class="k">Perfect</span><b id="sumFull"></b></div><div class="stat"><span class="k">Best run</span><b id="sumRun"></b></div></div><p class="note" id="sumBest"></p><table class="res" id="sumTable"></table><div class="controls" style="margin-top:14px"><button type="button" id="playAgain" class="primary">Play again</button><button type="button" id="backPractice">Back to practice</button></div></section>
+<section id="speciesSec"><div class="controls"><label>Species<select id="species"></select></label><label>MO ordering<select id="ordering"><option value="mixed">π(2p) below σ(2p)</option><option value="normal">σ(2p) below π(2p)</option></select></label><button id="new" class="primary">New / reset exercise</button><button id="random">Random species</button></div><p id="speciesNote" class="note"></p><p class="note">Scope: homonuclear diatomics made from period 1–2 elements, plus selected heteronuclear diatomics (HeH⁺, LiH, OH⁻, OH, HF, CO, CO⁺, CN⁻, CN, NO⁺, NO, NO⁻), in the introductory valence-MO model. Period-2 1s core orbitals are omitted; their bonding and antibonding contributions cancel. Energies and lobe drawings are schematic, not calculated or to scale. A z-directed internuclear axis is used throughout.</p></section>
+<section id="aoSection"><h2>1. Construct an MO from atomic orbitals</h2><p>Choose two real AOs with the displayed global phase convention. Predict the result of their linear combination.</p><div class="controls"><label>AO on A<select id="aoA"><option>1s</option><option>2s</option><option>2pz</option><option>2px</option><option>2py</option></select></label><label>Combination<select id="phase"><option value="1">Add: φA + φB</option><option value="-1">Subtract: φA − φB</option></select></label><label>AO on B<select id="aoB"><option>1s</option><option>2s</option><option>2pz</option><option>2px</option><option>2py</option></select></label></div><svg id="aoSvg" viewBox="0 0 600 220" role="img" aria-label="Atomic orbital phase diagram"></svg><p class="note">Blue = positive phase; orange = negative phase, not electric charge. Both atoms use the same global axes. The 2s drawing shows only the outer lobe; its radial node is omitted. pₓ and pᵧ use the same schematic transverse view. This exercise treats matched pairs and symmetry-forbidden pairs only, not s–p mixing.</p><div class="controls"><label>Predicted result<select id="prediction"><option value="sigma-bond">σ bonding</option><option value="sigma-anti">σ* antibonding</option><option value="pi-bond">π bonding</option><option value="pi-anti">π* antibonding</option><option value="zero">Symmetry-forbidden overlap</option><option value="advanced">Allowed σ interaction; mixed-pair model needed</option></select></label><button id="checkAO" class="primary">Check combination</button></div><div id="aoFeedback" class="feedback" aria-live="polite"></div></section>
+<section id="diagSec"><h2>2. Construct and fill the MO diagram</h2><p>Choose an ordering above (where the species allows one). Then click an orbital box to cycle: empty → ↑ → ↓ → ↑↓ → empty. All-down or all-up parallel spins are equally acceptable; degenerate π orbitals can be interchanged.</p><div class="grid"><div><h3>Atomic orbital reference</h3><div id="atoms"></div><p class="note">Neutral isolated-atom valence occupancies are shown as a reference, even for molecular ions. For an ion, adjust the combined electron count by its charge.</p><div id="count" class="badge"></div>
+<div id="aoEWrap" hidden><h3>Atomic orbital energies</h3><svg id="aoE" viewBox="0 0 600 270" role="img" aria-label="Approximate valence atomic orbital energies of atoms A and B"></svg><p class="note" id="aoENote">Approximate valence-orbital energies (eV) from standard tabulations, drawn to a common linear scale. A lower level means a more tightly held electron; the more electronegative atom has the lower-energy AOs.</p></div></div><div><div class="note">Higher energy ↑</div><div id="diagram"></div><div class="note">Lower energy ↓</div></div></div><div class="answers"><label>Bond order<input id="bo" type="number" step="0.5" placeholder="e.g. 2.5"></label><label>Unpaired electrons<input id="unpaired" type="number" min="0" step="1"></label><label>Magnetism<select id="mag"><option value="">Choose…</option><option value="dia">Diamagnetic</option><option value="para">Paramagnetic</option></select></label><label id="polLabel" hidden>Bonding MOs resemble the AOs of<select id="pol"><option value="">Choose…</option></select></label>
+<div class="wide"><label>MO electron configuration<input id="config" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. (σ2s)²(σ*2s)²…" aria-describedby="cfgHelp"></label>
+<div class="symbtns" role="group" aria-label="Insert symbol"><button type="button" data-ins="σ">σ</button><button type="button" data-ins="σ*">σ*</button><button type="button" data-ins="π">π</button><button type="button" data-ins="π*">π*</button><button type="button" data-ins="nb">nb</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="¹">¹</button><button type="button" data-ins="²">²</button><button type="button" data-ins="³">³</button><button type="button" data-ins="⁴">⁴</button></div>
+<p class="note" id="cfgHelp">Write each occupied valence MO as (name)ⁿ from lowest to highest energy, e.g. (σ2s)²(σ*2s)². Plain digits work too: (σ2s)2. Omit empty orbitals; for period-2 atoms omit the 1s core. Both π orbitals together are written once, e.g. (π2p)⁴. Mark nonbonding MOs with nb, e.g. (σnb2s)².</p></div></div><div class="controls"><button id="check" class="primary">Check diagram & predictions</button><button id="hint">Hint</button><button id="solution">Show solution</button><button id="clear">Clear electrons</button><button id="nextQ" class="primary" hidden>Next question →</button></div><div id="feedback" class="feedback" aria-live="polite"></div><details><summary>Model rules and limitations</summary><p>Fill lower levels first (Aufbau), place at most two opposite-spin electrons in one orbital (Pauli), and singly occupy degenerate orbitals with parallel spins before pairing (Hund). Bond order = ½(bonding electrons − antibonding electrons); nonbonding electrons do not count. Any unpaired electrons imply paramagnetism in this model. The electron configuration lists each occupied MO with its electron count, from lowest to highest energy, e.g. O₂: (σ2s)²(σ*2s)²(σ2p)²(π2p)⁴(π*2p)².</p><p>The textbook ordering uses π(2p) below σ(2p) for Li₂–N₂, and σ(2p) below π(2p) for O₂–Ne₂. Ion exercises retain the parent ordering as a teaching approximation.</p><p><strong>Heteronuclear species.</strong> The two atoms have AOs at different energies. The more electronegative atom has the lower-energy AOs, so the bonding MOs have more character of that atom and the antibonding MOs more of the other atom. For CO, CN, NO and related species the N₂-type ordering (π(2p) below σ(2p), from s–p mixing) is used; when the electron count fills the σ(2p) and π(2p) levels completely (10 or more valence electrons) either ordering gives the same ground-state filling and is accepted. In the hydrides OH, OH⁻ and HF, H 1s can overlap only with the σ-type 2p<sub>z</sub> orbital of the heavy atom by symmetry; its 2s orbital (far lower in energy) and its 2pₓ,2pᵧ orbitals remain essentially nonbonding. LiH is treated with a single σ/σ* pair from Li 2s and H 1s. Bond polarity, bond lengths and ionic character are discussed qualitatively only.</p><p>This is not a state-specific electronic-structure calculation. Zero bond order means no net covalent bond in this elementary model, not a claim that weak dimers cannot exist. Excited-state term symbols, quantitative energies, and correlated ground states are outside this version.</p></details></section>
+<footer>Teaching reference: <a href="https://openstax.org/books/chemistry-2e/pages/8-4-molecular-orbital-theory" target="_blank" rel="noopener">OpenStax Chemistry 2e §8.4, Molecular Orbital Theory</a>. This app uses schematic, independently drawn diagrams. The atomic orbital energies shown for heteronuclear species are rounded, approximate valence-orbital values from standard tabulations.</footer></main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+/* ---------- theme ---------- */
+const THEME_KEY='diatomicMO.theme';
+function applyTheme(t,persist){document.documentElement.setAttribute('data-theme',t);const b=$('themeBtn');b.textContent=t==='dark'?'☀️ Light mode':'🌙 Dark mode';b.setAttribute('aria-pressed',String(t==='dark'));b.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');if(persist){try{localStorage.setItem(THEME_KEY,t)}catch(e){}}}
+$('themeBtn').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
+applyTheme(document.documentElement.getAttribute('data-theme')||'light',false);
+/* ---------- progress ---------- */
+const PROG_KEY='diatomicMO.progress.v1';
+let score=0,streak=0,last=0,high=0,best=0,gb={};
+try{const s=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(s){high=s.high|0;best=s.best|0;last=(s.session|0)>0?(s.session|0):(s.last|0);gb=(s.gb&&typeof s.gb==='object')?s.gb:{};}}catch(e){}
+function saveProg(){try{localStorage.setItem(PROG_KEY,JSON.stringify({last,high,best,session:score,gb}))}catch(e){}}
+function flash(id){const el=$(id);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+function showStats(f){$('stScore').textContent=score;$('stLast').textContent=last;$('stHigh').textContent=high;$('stStreak').textContent=streak;$('stBest').textContent='best '+best;(f||[]).forEach(flash);}
+function award(pts,first){score+=pts;const f=['stScoreBox'];if(first){streak++;f.push('stStreakBox');}if(score>high){high=score;f.push('stHighBox');}if(streak>best)best=streak;saveProg();showStats(f);}
+function miss(){const had=streak>0;streak=0;saveProg();showStats();return had;}
+$('newSession').onclick=()=>{if(score>0)last=score;score=0;streak=0;saveProg();showStats();};
+$('resetAll').onclick=()=>{if(!confirm('Erase score, last score, high score and best streak?'))return;score=0;streak=0;last=0;high=0;best=0;gb={};saveProg();showStats();};
+showStats();saveProg();
+const H=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/2p_z/g,'2p<sub>z</sub>');
+function setFb(id,msg,cls){const el=$(id);el.innerHTML=H(msg);el.className='feedback'+(cls?' '+cls:'');}
+/* ---------- data ---------- */
+const elements=[['H',1,1],['He',2,2],['Li',3,1],['Be',4,2],['B',5,3],['C',6,4],['N',7,5],['O',8,6],['F',9,7],['Ne',10,8]];
+const AT={H:{s:'H',z:1,v:1},He:{s:'He',z:2,v:2},Li:{s:'Li',z:3,v:1},C:{s:'C',z:6,v:4},N:{s:'N',z:7,v:5},O:{s:'O',z:8,v:6},F:{s:'F',z:9,v:7}};
+/* approximate valence-orbital energies (eV) */
+const AOE={H:{'1s':-13.6},He:{'1s':-24.6},Li:{'2s':-5.4},C:{'2s':-19.4,'2p':-10.7},N:{'2s':-25.6,'2p':-13.2},O:{'2s':-32.4,'2p':-15.9},F:{'2s':-40.2,'2p':-18.7}};
+const species=[];
+for(const [s,z,v] of elements){for(const q of [0,1,-1]){const n=2*v-q,max=z<=2?4:16;if(n>=0&&n<=max){const a={s,z,v};species.push({kind:'homo',type:z<=2?'s':'p2',atoms:[a,a],q,n,label:s+'₂'+(q===1?'⁺':q===-1?'⁻':'')});}}}
+/* [atom A, atom B, charge, model type, label, index of atom with lower-energy AOs] */
+const heteroDefs=[['He','H',1,'s','HeH⁺',0],['Li','H',0,'lih','LiH',1],['O','H',-1,'hyd','OH⁻',0],['O','H',0,'hyd','OH',0],['H','F',0,'hyd','HF',1],['C','O',0,'p2','CO',1],['C','O',1,'p2','CO⁺',1],['C','N',-1,'p2','CN⁻',1],['C','N',0,'p2','CN',1],['N','O',1,'p2','NO⁺',1],['N','O',0,'p2','NO',1],['N','O',-1,'p2','NO⁻',1]];
+for(const [A,B,q,type,label,low] of heteroDefs){const a=AT[A],b=AT[B];species.push({kind:'hetero',type,atoms:[a,b],q,n:a.v+b.v-q,label,low,heavy:[a,b].find(x=>x.z>2)||null});}
+const opt=(s,i)=>`<option value="${i}">${s.label}</option>`;
+let locked=false,mode='practice',game={active:false,over:false,submitted:false},gameLen=10;
+buildMenu();
+let current,groups=[],occup={},ex={wrong:0,hints:0,done:false,revealed:false};
+const aoWrong={},aoDone=new Set();
+const spinText=['—','↑','↓','↑↓'];
+function model(mixed){
+  const t=current.type,A=current.atoms[0],B=current.atoms[1];
+  if(t==='s'){const nm=current.kind==='homo'?'(1s)':`(${A.s} 1s + ${B.s} 1s)`;return [{id:'s',label:'σ'+nm,sym:'σ1s',ids:['s'],bond:1},{id:'as',label:'σ*'+nm,sym:'σ*1s',ids:['as'],bond:-1}];}
+  if(t==='lih'){const nm='(Li 2s + H 1s)';return [{id:'s',label:'σ'+nm,sym:'σ2s',ids:['s'],bond:1},{id:'as',label:'σ*'+nm,sym:'σ*2s',ids:['as'],bond:-1}];}
+  if(t==='hyd'){const X=current.heavy.s;return [{id:'n2s',label:`σnb(${X} 2s)`,sym:'σnb2s',ids:['n2s'],bond:0},{id:'z',label:`σ(${X} 2p_z + H 1s)`,sym:'σ2p',ids:['z'],bond:1},{id:'pn',label:`πnb(${X} 2pₓ,2pᵧ)`,sym:'πnb2p',ids:['x','y'],bond:0},{id:'az',label:`σ*(${X} 2p_z + H 1s)`,sym:'σ*2p',ids:['az'],bond:-1}];}
+  const s=[{id:'s',label:'σ(2s)',sym:'σ2s',ids:['s'],bond:1},{id:'as',label:'σ*(2s)',sym:'σ*2s',ids:['as'],bond:-1}],sig={id:'z',label:'σ(2p_z)',sym:'σ2p',ids:['z'],bond:1},pi={id:'p',label:'π(2pₓ,2pᵧ)',sym:'π2p',ids:['x','y'],bond:1};
+  return [...s,...(mixed?[pi,sig]:[sig,pi]),{id:'ap',label:'π*(2pₓ,2pᵧ)',sym:'π*2p',ids:['ax','ay'],bond:-1},{id:'az',label:'σ*(2p_z)',sym:'σ*2p',ids:['az'],bond:-1}];}
+/* ordering: the σ(2p)/π(2p) order only changes the ground-state filling for 5-9 valence electrons */
+function orderSensitive(){return current.type==='p2'&&current.n>4&&current.n<10;}
+function expectedOrdering(){return current.kind==='hetero'||current.atoms[0].z<=7?'mixed':'normal';}
+function refMixed(){return current.kind==='hetero'&&current.type==='p2'&&!orderSensitive()?$('ordering').value==='mixed':expectedOrdering()==='mixed';}
+function count(st){return st===3?2:st?1:0;}
+function confOf(a){return a.z<=2?`1s: ${a.v===1?'↑':'↑↓'}`:`2s: ${a.v===1?'↑':'↑↓'}; 2p: ${Array.from({length:3},(_,i)=>{const n=Math.max(0,a.v-2);return (n>i?'↑':'')+(n>i+3?'↓':'')||'—';}).join(' | ')}`;}
+function polarityText(){
+  if(current.kind!=='hetero')return '';
+  const a=current.atoms,low=a[current.low].s,hi=a[1-current.low].s;
+  let t=`${low} has the lower-energy valence AOs, so the bonding MOs have more ${low} character and the antibonding MOs more ${hi} character.`;
+  if(current.type==='hyd')t+=` By symmetry H 1s overlaps only ${current.heavy.s} 2p_z; ${current.heavy.s} 2s and 2pₓ,2pᵧ remain nonbonding.`;
+  return t;}
+function drawAOE(){
+  const Y=e=>24+(-e-4)*5.75;
+  let svg='<text x="10" y="18" font-size="13">E ↑</text>';
+  current.atoms.forEach((a,i)=>{
+    const x0=i?400:110,lv=AOE[a.s];
+    svg+=`<text x="${x0+50}" y="16" text-anchor="middle" font-size="14">${i?'B':'A'}: ${a.s}</text>`;
+    Object.keys(lv).forEach(k=>{
+      const y=Y(lv[k]).toFixed(1);
+      svg+=k==='2p'?`<line class="lvl" x1="${x0}" y1="${y}" x2="${x0+28}" y2="${y}"/><line class="lvl" x1="${x0+36}" y1="${y}" x2="${x0+64}" y2="${y}"/><line class="lvl" x1="${x0+72}" y1="${y}" x2="${x0+100}" y2="${y}"/>`:`<line class="lvl" x1="${x0}" y1="${y}" x2="${x0+100}" y2="${y}"/>`;
+      svg+=`<text x="${x0+50}" y="${(+y-6).toFixed(1)}" text-anchor="middle" font-size="12">${k}  −${Math.abs(lv[k]).toFixed(1)} eV</text>`;});});
+  $('aoE').innerHTML=svg;}
+function reset(){
+  current=species[+$('species').value];groups=model($('ordering').value==='mixed');occup={};groups.forEach(g=>g.ids.forEach(id=>occup[id]=0));
+  $('bo').value='';$('unpaired').value='';$('mag').value='';$('config').value='';ex={wrong:0,hints:0,done:false,revealed:false};
+  setFb('feedback','Build your diagram, then check your work.');
+  const fixed=current.type!=='p2';setLockedUI(false);$('ordering').title=fixed?'The MO ordering is fixed for this species':'';
+  $('speciesNote').textContent=`${current.label}: ${current.n} ${current.type==='s'?'1s':'valence'} electrons to place. Molecular charge: ${current.q>0?'+':''}${current.q}.`+(fixed?' The MO ordering is fixed for this species, so the ordering menu is disabled.':'')+(current.kind==='hetero'?' Heteronuclear: the two atoms have AOs at different energies (see the energy panel).'+(current.type==='hyd'?` By symmetry H 1s overlaps only ${current.heavy.s} 2p_z; ${current.heavy.s} 2s and 2pₓ,2pᵧ remain nonbonding.`:''):'');
+  $('speciesNote').innerHTML=H($('speciesNote').textContent);
+  $('atoms').innerHTML=current.atoms.map((a,i)=>`<p>Atom ${i?'B':'A'}: ${a.s} — ${confOf(a)}</p>`).join('');
+  const het=current.kind==='hetero';$('polLabel').hidden=!het;$('aoEWrap').hidden=!het;
+  if(het){$('pol').innerHTML=`<option value="">Choose…</option><option value="0">Atom A (${current.atoms[0].s})</option><option value="1">Atom B (${current.atoms[1].s})</option>`;drawAOE();}
+  render();}
+function render(){$('diagram').innerHTML=[...groups].reverse().map(g=>`<div class="level"><span>${H(g.label)}</span><div>${g.ids.map(id=>`<button class="orbital" data-id="${id}"${locked?' disabled':''} aria-label="${g.label.replace(/_z/g,' z')}, orbital ${id}: ${spinText[occup[id]]}">${spinText[occup[id]]}</button>`).join('')}</div></div>`).join('');document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{occup[b.dataset.id]=(occup[b.dataset.id]+1)%4;render();});const n=Object.values(occup).reduce((a,v)=>a+count(v),0);$('count').textContent=`Placed: ${n} / ${current.n} electrons`;}
+function target(gs=groups){let n=current.n;return gs.map(g=>{const e=Math.min(n,g.ids.length*2);n-=e;return e;});}
+function properties(){let nb=0,na=0,u=0;const t=target();groups.forEach((g,i)=>{if(g.bond===1)nb+=t[i];else if(g.bond===-1)na+=t[i];u+=Math.min(t[i],2*g.ids.length-t[i]);});return {bo:(nb-na)/2,u};}
+/* ---------- MO electron configuration ---------- */
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>String(n).split('').map(d=>SUP[+d]).join('');
+function expectedConfig(){const gs=model(refMixed()),t=target(gs);return gs.map((g,i)=>({sym:g.sym,n:t[i]})).filter(x=>x.n>0);}
+function configText(arr){return arr.map(x=>`(${x.sym})${sup(x.n)}`).join('');}
+function parseConfig(raw){
+  const s=raw.replace(/[ₓᵧ]/g,'').normalize('NFKC').toLowerCase().replace(/sigma/g,'σ').replace(/pi/g,'π').replace(/[∗⁎✱]/g,'*').replace(/[\s()\[\]{},.·_^−-]/g,'');
+  if(!s)return null;
+  const re=/(σ|π)(nb)?(\*?)(1s|2s|2p)z?(\d)/y,out=[];
+  while(re.lastIndex<s.length){const m=re.exec(s);if(!m)return null;out.push({sym:m[1]+(m[2]||'')+m[3]+m[4],n:+m[5]});}
+  return out;}
+function checkConfig(raw){
+  if(!raw.trim())return 'Electron configuration: write it from lowest to highest energy, e.g. (σ2s)²(σ*2s)²…';
+  const p=parseConfig(raw);
+  if(!p)return 'Electron configuration: could not read it. Write each occupied MO as (name)ⁿ, e.g. (σ2s)² or (π*2p)¹; the symbol buttons can help.';
+  const exp=expectedConfig(),got=p.filter(x=>x.n>0);
+  if(new Set(got.map(x=>x.sym)).size!==got.length)return 'Electron configuration: an orbital is listed more than once.';
+  if(current.type!=='s'&&got.some(x=>x.sym.endsWith('1s')))return 'Electron configuration: the 1s core orbitals are omitted in this model; write valence MOs only.';
+  const same=got.length===exp.length&&exp.every(e=>got.some(g=>g.sym===e.sym&&g.n===e.n));
+  if(!same)return 'Electron configuration: the orbitals or electron counts do not match the ground-state filling. List every occupied MO as (name)ⁿ.'+(current.type==='hyd'?' Mark nonbonding MOs with nb, e.g. (σnb2s)².':'');
+  if(!exp.every((e,i)=>got[i].sym===e.sym))return 'Electron configuration: the occupancies are right, but list the MOs from lowest to highest energy.';
+  return '';}
+document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const i=$('config'),s=i.selectionStart==null?i.value.length:i.selectionStart,e=i.selectionEnd==null?s:i.selectionEnd,t=b.dataset.ins;i.value=i.value.slice(0,s)+t+i.value.slice(e);i.focus();i.setSelectionRange(s+t.length,s+t.length);});
+/* ---------- grading ---------- */
+const GAME_PTS=12,catName={homo:'Homodiatomics',hetero:'Heterodiatomics',mix:'Mix'};
+function orderingRequired(){return current.type==='p2'&&(current.kind==='homo'||orderSensitive());}
+function fillingText(){const gs=model(refMixed()),t=target(gs);return (orderingRequired()?(expectedOrdering()==='mixed'?'π(2p) below σ(2p); ':'σ(2p) below π(2p); '):'')+gs.map((g,i)=>g.label+' '+g.ids.map((id,j)=>spinText[t[i]>j+g.ids.length?3:t[i]>j?1:0]).join(' ')).join(' | ');}
+function grade(){
+  const het=current.kind==='hetero',p=properties(),t=target(),items=[],dm=[];
+  if(orderingRequired()&&$('ordering').value!==expectedOrdering())dm.push(het?'Ordering: for this heteronuclear species consider s–p mixing (as in N₂ and CO) when comparing σ(2p) and π(2p).':'Ordering: reconsider the relative energies of σ(2p) and π(2p) for this parent species.');
+  groups.forEach((g,i)=>{const states=g.ids.map(id=>occup[id]),e=states.reduce((a,v)=>a+count(v),0);if(e!==t[i])dm.push(`${g.label}: expected ${t[i]} electron(s), found ${e}.`);else if(g.ids.length===2&&e===2&&!(states[0]===states[1]&&(states[0]===1||states[0]===2)))dm.push(`${g.label}: Hund’s rule requires one electron in each orbital with parallel spins.`);});
+  items.push({label:'MO diagram',max:4,msgs:dm,ans:fillingText()});
+  items.push({label:'Bond order',max:2,msgs:($('bo').value===''||Number($('bo').value)!==p.bo)?['Recalculate bond order from the correctly filled diagram (nonbonding electrons do not count).']:[],ans:String(p.bo)});
+  items.push({label:'Unpaired electrons',max:het?1:2,msgs:($('unpaired').value===''||Number($('unpaired').value)!==p.u)?['Recount the unpaired electrons in the ground-state filling.']:[],ans:String(p.u)});
+  items.push({label:'Magnetism',max:1,msgs:$('mag').value!==(p.u?'para':'dia')?['Magnetism: any unpaired electron gives paramagnetism.']:[],ans:p.u?'paramagnetic':'diamagnetic'});
+  if(het)items.push({label:'Polarity',max:1,msgs:$('pol').value!==String(current.low)?['Polarity: bonding MOs lie closer in energy to, and look more like, the AOs of the atom with the lower-energy AOs (compare the energy panel).']:[],ans:`Atom ${current.low?'B':'A'} (${current.atoms[current.low].s})`});
+  const ce=checkConfig($('config').value);
+  items.push({label:'Electron configuration',max:3,msgs:ce?[ce]:[],ans:configText(expectedConfig())});
+  items.forEach(i=>i.ok=i.msgs.length===0);return items;}
+/* ---------- practice check ---------- */
+function check(){
+  if(game.active){submitGame();return;}
+  const het=current.kind==='hetero',errors=grade().flatMap(i=>i.msgs);
+  if(errors.length){let msg=errors.join('\n');if(!ex.done&&!ex.revealed){ex.wrong++;if(miss())msg+='\nStreak reset.';}setFb('feedback',msg,'wrong');return;}
+  let msg='Correct: ordering, filling, bond order, magnetism, and electron configuration all match the textbook model.\nConfiguration: '+configText(expectedConfig());
+  if(het)msg+=`\nPolarity: bonding MOs have more ${current.atoms[current.low].s} character; antibonding MOs have more ${current.atoms[1-current.low].s} character.`;
+  if(ex.done)msg+='\nAlready scored for this exercise. Press “New / reset exercise” for another.';
+  else if(ex.revealed)msg+='\nNo points: the solution was shown.';
+  else{const pts=Math.max(2,12-3*ex.wrong-2*ex.hints),first=ex.wrong===0;ex.done=true;award(pts,first);msg+=`\n+${pts} points`+(first?` · streak ${streak}`:'');}
+  setFb('feedback',msg,'correct');}
+/* ---------- categories, menu ---------- */
+function buildMenu(keep){
+  const cat=$('category').value,idx=species.map((s,i)=>i).filter(i=>cat==='mix'||species[i].kind===cat);
+  const grp=(kind,title)=>`<optgroup label="${title}">`+idx.filter(i=>species[i].kind===kind).map(i=>opt(species[i],i)).join('')+'</optgroup>';
+  $('species').innerHTML=cat==='mix'?grp('homo','Homodiatomics')+grp('hetero','Heterodiatomics'):idx.map(i=>opt(species[i],i)).join('');
+  if(keep!=null&&idx.includes(keep))$('species').value=String(keep);}
+/* ---------- game mode ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildSeq(cat,n){
+  const ids=k=>species.map((s,i)=>s.kind===k?i:-1).filter(i=>i>=0);
+  const mk=pool=>{let q=[];return ()=>{if(!q.length)q=shuffle(pool);return q.pop();};};
+  const out=[],push=v=>out.push(v),homo=mk(ids('homo')),het=mk(ids('hetero')),only=mk(cat==='homo'?ids('homo'):ids('hetero'));
+  const startHet=Math.random()<.5;
+  for(let i=0;i<n;i++){
+    let v;
+    if(cat==='mix')v=((i%2===0)===startHet)?het():homo();else v=only();
+    if(out.length&&v===out[out.length-1])v=cat==='mix'?(((i%2===0)===startHet)?het():homo()):only();
+    push(v);}
+  return out;}
+function setMode(m){mode=m;game={active:false,over:false,submitted:false};if(m==='practice'){buildMenu(+$('species').value);reset();}applyView();}
+function applyView(){
+  const g=!!game.active,over=!!game.over,idle=mode==='game'&&!g&&!over,cat=$('category').value;
+  $('modePractice').setAttribute('aria-pressed',String(mode==='practice'));$('modeGame').setAttribute('aria-pressed',String(mode==='game'));
+  $('modePractice').disabled=g;$('modeGame').disabled=g;$('category').disabled=g;
+  $('gameOpts').hidden=!(mode==='game')||g;$('hud').hidden=!g;
+  $('speciesSec').hidden=over||idle;$('diagSec').hidden=over||idle;$('aoSection').hidden=g||over||idle;$('summarySec').hidden=!over;
+  $('species').disabled=g;
+  ['hint','solution','new','random'].forEach(id=>$(id).hidden=g);
+  $('check').textContent=g?'Submit answer':'Check diagram & predictions';$('check').disabled=g&&!!game.submitted;
+  $('nextQ').hidden=!(g&&game.submitted);
+  if(g&&game.submitted)$('nextQ').textContent=game.idx+1>=game.total?'See results':'Next question →';
+  $('modeNote').textContent=mode==='practice'?'Practice: pick any species in the category, use hints or the solution, and retry as often as you like.':g?'Game in progress: one submission per question, no hints or solutions. Each part earns partial credit.':over?'Game finished. Play again or return to practice.':`Game: ${gameLen} questions from ${catName[cat]}${cat==='mix'?' (alternating homo- and heteronuclear)':''}. One submission per question, no hints or solutions, partial credit for each part.`+(cat==='hetero'&&gameLen>12?' There are only 12 heteronuclear species, so some will repeat.':'');}
+function updateHud(){const done=game.idx+(game.submitted?1:0);$('hudQ').textContent=`Question ${game.idx+1} of ${game.total}`;$('hudPts').textContent=`${game.pts} / ${GAME_PTS*done}`;$('hudFull').textContent=String(game.full);$('barFill').style.width=(100*done/game.total)+'%';}
+function startGame(){
+  const cat=$('category').value;
+  game={active:true,over:false,submitted:false,total:gameLen,idx:0,cat,seq:buildSeq(cat,gameLen),pts:0,full:0,run:0,bestRun:0,results:[]};
+  loadQuestion();}
+function loadQuestion(){
+  game.submitted=false;
+  buildMenu(game.seq[game.idx]);$('species').value=String(game.seq[game.idx]);
+  $('ordering').value=Math.random()<.5?'mixed':'normal';
+  reset();applyView();updateHud();}
+function submitGame(){
+  if(game.submitted)return;
+  const items=grade(),pts=items.reduce((a,i)=>a+(i.ok?i.max:0),0),full=pts===GAME_PTS;
+  game.submitted=true;game.pts+=pts;game.results.push({label:current.label,pts});
+  if(full){game.full++;game.run++;game.bestRun=Math.max(game.bestRun,game.run);}else game.run=0;
+  award(pts,full);if(!full)miss();
+  const lines=items.map(i=>`${i.ok?'✓':'✗'} ${i.label} (${i.ok?i.max:0}/${i.max})`+(i.ok?'':` — correct: ${i.ans}`));
+  setFb('feedback',`${current.label}: ${pts} / ${GAME_PTS} points${full?' · perfect':''}\n`+lines.join('\n')+(current.kind==='hetero'?'\n'+polarityText():''),full?'correct':pts>0?'':'wrong');
+  setLockedUI(true);render();updateHud();applyView();
+  try{$('nextQ').focus();}catch(e){}}
+function nextQuestion(){game.idx++;if(game.idx>=game.total)endGame();else loadQuestion();}
+function endGame(){
+  const maxPts=GAME_PTS*game.total,pct=Math.round(100*game.pts/maxPts),key=game.cat+'-'+game.total,prev=gb[key]||0,isBest=game.pts>prev;
+  if(isBest){gb[key]=game.pts;saveProg();}
+  game.active=false;game.over=true;
+  $('sumPts').textContent=`${game.pts} / ${maxPts}`;$('sumPct').textContent=pct+'%';$('sumFull').textContent=`${game.full} / ${game.total}`;$('sumRun').textContent=String(game.bestRun);
+  $('sumMsg').textContent=pct>=90?'Excellent work.':pct>=75?'Solid performance.':pct>=50?'Good start; review the missed parts and try again.':'Review the rules (Aufbau, Pauli, Hund) and try again.';
+  $('sumBest').textContent=`${catName[game.cat]}, ${game.total} questions: `+(isBest?(prev>0?`new personal best! (previous: ${prev} points)`:'first result recorded for this category and length.'):`personal best is ${gb[key]} points.`);
+  $('sumTable').innerHTML='<tr><th>#</th><th>Species</th><th>Points</th></tr>'+game.results.map((r,i)=>`<tr><td>${i+1}</td><td>${r.label}</td><td>${r.pts} / ${GAME_PTS}</td></tr>`).join('');
+  applyView();try{$('summarySec').scrollIntoView({block:'start'});}catch(e){}}
+$('modePractice').onclick=()=>setMode('practice');$('modeGame').onclick=()=>setMode('game');
+document.querySelectorAll('#lenSeg [data-len]').forEach(b=>b.onclick=()=>{gameLen=+b.dataset.len;document.querySelectorAll('#lenSeg [data-len]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));applyView();});
+$('startGame').onclick=startGame;$('playAgain').onclick=startGame;$('nextQ').onclick=nextQuestion;$('backPractice').onclick=()=>setMode('practice');
+$('quitGame').onclick=()=>{if(confirm('Quit this game? Points already earned stay in your score.'))setMode('practice');};
+$('category').onchange=()=>{if(game.active)return;buildMenu(+$('species').value);reset();applyView();};
+function setLockedUI(b){locked=b;['bo','unpaired','mag','pol','config','clear'].forEach(id=>$(id).disabled=b);document.querySelectorAll('[data-ins]').forEach(x=>x.disabled=b);$('ordering').disabled=b||(!!current&&current.type!=='p2');}
+$('species').onchange=reset;$('ordering').onchange=()=>{groups=model($('ordering').value==='mixed');render();setFb('feedback','Ordering changed; existing electrons retained. Check the new energy sequence.');};$('new').onclick=reset;$('random').onclick=()=>{const o=$('species').options;$('species').value=o[Math.floor(Math.random()*o.length)].value;reset();};$('clear').onclick=()=>{Object.keys(occup).forEach(id=>occup[id]=0);render();};$('check').onclick=check;
+$('hint').onclick=()=>{
+  const t=current.type,het=current.kind==='hetero';
+  const ord=t==='s'?'Only the 1s-based bonding and antibonding MOs are included.':t==='lih'?'Only the σ/σ* pair built from Li 2s and H 1s is included.':t==='hyd'?`H 1s can overlap only with ${current.heavy.s} 2p_z (σ). The ${current.heavy.s} 2s and 2pₓ,2pᵧ orbitals stay nonbonding. Energy order: σnb(2s) < σ < πnb < σ*.`:het?`Use π(2p) below σ(2p) (s–p mixing, as in N₂ and CO).${orderSensitive()?'':' For this electron count either ordering gives the same filling.'}`:`For the parent ${current.atoms[0].s}₂, use ${expectedOrdering()==='mixed'?'π(2p) below σ(2p), reflecting s–p mixing':'σ(2p) below π(2p)'}.`;
+  const hs=[`Use ${current.n} electrons. Fill from the bottom, with at most two opposite-spin electrons per box.`,ord,'Within each degenerate π pair, occupy both orbitals singly with parallel spins before pairing.','Bond order = (bonding − antibonding electrons) / 2'+(t==='hyd'?'; nonbonding electrons do not count':'')+'. Count singly occupied boxes for magnetism.','Write the configuration from lowest to highest energy, one term per occupied MO, e.g. (σ2s)²(σ*2s)²…; leave out empty orbitals.'];
+  if(het)hs.push('Compare the AO energies in the reference panel: the bonding MOs resemble the atom whose AOs lie lower in energy.');
+  const i=Math.min(ex.hints,hs.length-1);if(!ex.done&&!ex.revealed)ex.hints++;setFb('feedback',hs[i]+((!ex.done&&!ex.revealed)?'\n(Each hint costs 2 points on this exercise.)':''));};
+$('solution').onclick=()=>{
+  $('ordering').value=expectedOrdering();groups=model($('ordering').value==='mixed');const t=target();groups.forEach((g,i)=>g.ids.forEach((id,j)=>occup[id]=t[i]>j+g.ids.length?3:t[i]>j?1:0));
+  const p=properties();$('bo').value=p.bo;$('unpaired').value=p.u;$('mag').value=p.u?'para':'dia';$('config').value=configText(expectedConfig());if(current.kind==='hetero')$('pol').value=String(current.low);render();
+  let extra='';if(!ex.done&&!ex.revealed){ex.revealed=true;miss();extra='\nNo points for this exercise; streak reset.';}
+  setFb('feedback',`Solution: bond order ${p.bo}; ${p.u} unpaired electron(s); ${p.u?'paramagnetic':'diamagnetic'}. ${p.bo===0?'No net covalent bonding in this elementary model.':''}${current.kind==='hetero'?'\n'+polarityText():''}${extra}`);};
+/* ---------- AO combinations ---------- */
+function aoResult(){const a=$('aoA').value,b=$('aoB').value,plus=$('phase').value==='1';if(a!==b){const sigma=x=>x.endsWith('s')||x==='2pz';return sigma(a)&&sigma(b)?'advanced':'zero';}const pi=a==='2px'||a==='2py',bond=a==='2pz'?!plus:plus;return (pi?'pi':'sigma')+(bond?'-bond':'-anti');}
+function drawAO(){const a=$('aoA').value,b=$('aoB').value;let svg='<line class="axis" x1="45" y1="115" x2="555" y2="115" stroke-dasharray="4 4"/><text x="525" y="140" font-size="14">+z →</text>';
+function lobe(x,y,rx,ry,pos){return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${pos?'#2585c5':'#e48935'}" fill-opacity=".72"/><text class="lobetxt" x="${x}" y="${y+5}" text-anchor="middle" font-size="18">${pos?'+':'−'}</text>`;}
+[a,b].forEach((ao,i)=>{let x=i?400:200;svg+=`<text x="${x}" y="25" text-anchor="middle">${i?'B':'A'}: ${ao.replace(/^2p([xyz])$/,'2p<tspan dy="4" font-size="70%">$1</tspan>')}</text>`;if(ao.endsWith('s'))svg+=lobe(x,115,40,40,true);else if(ao==='2pz'){svg+=lobe(x+35,115,32,22,true)+lobe(x-35,115,32,22,false);}else{svg+=lobe(x,77,23,33,true)+lobe(x,153,23,33,false);}svg+=`<circle class="nuc" cx="${x}" cy="115" r="4"/>`;});svg+=`<text x="300" y="120" text-anchor="middle" font-size="25">${$('phase').value==='1'?'+':'−'}</text>`;$('aoSvg').innerHTML=svg;setFb('aoFeedback','Predict the symmetry and bonding character of this combination.');}
+['aoA','aoB','phase'].forEach(id=>$(id).onchange=drawAO);
+$('checkAO').onclick=()=>{const r=aoResult(),ok=$('prediction').value===r,key=$('aoA').value+'|'+$('aoB').value+'|'+$('phase').value;const explain={ 'sigma-bond':'Constructive head-on overlap produces a bonding σ MO.','sigma-anti':'Destructive head-on overlap produces a σ* MO with an additional internuclear node.','pi-bond':'Constructive side-by-side overlap produces a bonding π MO.','pi-anti':'Destructive side-by-side overlap produces a π* MO with an additional internuclear node.','zero':'The overlap cancels by symmetry for this pair, with z as the bond axis.','advanced':'These AOs have compatible σ symmetry. Different radial forms or s–p pairs require a fuller mixing model; this exercise does not classify their bonding from a simple sign rule.'};
+let msg=(ok?'Correct. ':'Not quite. ')+explain[r]+($('aoA').value==='2pz'&&$('aoB').value==='2pz'?' With both pz AOs defined positive along global +z, subtraction makes the facing lobes constructive.':'');
+if(ok){if(aoDone.has(key))msg+='\nAlready scored this session for this combination.';else{const first=!aoWrong[key],pts=first?3:1;aoDone.add(key);award(pts,first);msg+=`\n+${pts} point${pts>1?'s':''}`+(first?` · streak ${streak}`:'');}}
+else{aoWrong[key]=(aoWrong[key]||0)+1;if(miss())msg+='\nStreak reset.';}
+setFb('aoFeedback',msg,ok?'correct':'wrong');};
+$('species').value=species.findIndex(s=>s.label==='O₂');$('ordering').value='normal';reset();drawAO();applyView();
+</script></body></html>
