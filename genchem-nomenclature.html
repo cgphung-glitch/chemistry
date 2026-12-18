@@ -908,6 +908,7 @@ let gameQuestionTotal = 0;
 let gameScore = 0;
 let gamePenaltyHelp = 0;
 let gameStreak = 0;
+let gameFinished = false; // true after finishGame(); blocks further scoring
 let gameLog = []; // entries: { mode, question, correctAnswer, userAnswers, usedHelp, maxPoints, remainingPoints, gotCorrect }
 
 let usedQuestionKeys = new Set(); // prevents repeat questions within one game
@@ -1020,6 +1021,7 @@ function buildChallengeQueue(total) {
 }
 
 function resetGameState() {
+  gameFinished = false;
   gameType = gameTypeSelect.value;
 
   if (!gameMode) {
@@ -1113,14 +1115,13 @@ challengeQuestionCountEl.onchange = function () {
 
 // ------------ HELP PENALTY ------------
 function applyHelpPenaltyForCurrentQuestion() {
-  if (!gameMode) return;
-  const idx = gameLog.length - 1;
-  if (idx < 0) return;
-  const entry = gameLog[idx];
+  // Penalty applies once per question, and only while the question is still open.
+  if (!gameMode || gameFinished) return;
+  const entry = gameLog[gameLog.length - 1];
+  if (!entry || entry.usedHelp || entry.gotCorrect || entry.userAnswers.length >= 3) return;
   entry.usedHelp = true;
-  gameScore -= 1;
+  gameScore = Math.max(0, gameScore - 1);
   gamePenaltyHelp -= 1;
-  if (gameScore < 0) gameScore = 0;
   updateGameStatus();
 }
 
@@ -1177,7 +1178,7 @@ function renderUserFormulaInput(str) {
 }
 
 function normalizeFormulaInput(str) {
-  let s = String(str || '').trim().replace(/\s+/g, '').toUpperCase();
+  let s = String(str || '').trim().replace(/\s+/g, ''); // case-sensitive: Co is not CO
   s = s.replace(/[·*]/g, '·');
   s = s.replace(/\^1(?=[+-]$)/, '');
   return s;
@@ -1191,11 +1192,16 @@ function normalizeNameInput(str) {
     .replace(/\s+/g, ' ')
     .replace(/\s*,\s*/g, ', ')
     .replace(/\s*\(\s*/g, '(')
-    .replace(/\s*\)\s*/g, ')');
+    .replace(/\s*\)\s*/g, ')')
+    // Accept common international spellings
+    .replace(/aluminium/g, 'aluminum')
+    .replace(/caesium/g, 'cesium')
+    .replace(/sulph/g, 'sulf');
 }
 
 function isPolyatomicIon(baseFormula) {
   if (baseFormula.includes('(') || baseFormula.includes(')')) return true;
+  if (/\d/.test(baseFormula)) return true; // diatomic/dimeric ions such as Hg2^2+ and O2^2-
   const matches = baseFormula.match(/[A-Z][a-z]?/g) || [];
   return matches.length > 1;
 }
@@ -1230,12 +1236,28 @@ function chargeValue(formulaWithCharge) {
 // alkali metals sodium, potassium, rubidium, and cesium.
 const PEROXIDE_COMPATIBLE_CATIONS = ['Na+', 'K+', 'Rb+', 'Cs+'];
 
+// Hydride, carbide, silicide, nitride, phosphide, selenide, and telluride:
+// restrict to s-block metals so generated salts are ones students will meet.
+const S_BLOCK = ['Li+','Na+','K+','Rb+','Cs+','Mg^2+','Ca^2+','Sr^2+','Ba^2+'];
+const RESTRICTED_ANIONS = ['H-','C^4-','Si^4-','N^3-','P^3-','Se^2-','Te^2-'];
+// Reactive or oxo cations: pair only with simple, non-reducing anions.
+const REACTIVE_CATIONS = ['NO+','NO2+','PH4+','UO2^2+','VO^2+','TiO^2+','CrO2^2+','NpO2^2+','PuO2^2+'];
+const REACTIVE_CATION_ANIONS = ['Cl-','NO3-','SO4^2-','ClO4-'];
+// Redox-incompatible pairs (the cation oxidizes the anion).
+const BLOCKED_PAIRS = new Set(['Fe^3+|I-','Cu^2+|I-','Pb^4+|I-','Pb^4+|Br-']);
+
 function pickCationForAnion(anion) {
   if (anion.formula === 'O2^2-') {
     const allowed = ions.cations.filter(c => PEROXIDE_COMPATIBLE_CATIONS.includes(c.formula));
     return randomItem(allowed);
   }
-  return randomItem(ions.cations);
+  const pool = ions.cations.filter(c => {
+    if (BLOCKED_PAIRS.has(c.formula + '|' + anion.formula)) return false;
+    if (RESTRICTED_ANIONS.includes(anion.formula)) return S_BLOCK.includes(c.formula);
+    if (REACTIVE_CATIONS.includes(c.formula)) return REACTIVE_CATION_ANIONS.includes(anion.formula);
+    return true;
+  });
+  return randomItem(pool);
 }
 
 function makeIonicCompound(cation, anion) {
@@ -1291,42 +1313,59 @@ function orderNonmetalsByConvention(sym1, sym2) {
   return i1 <= i2 ? [sym1, sym2] : [sym2, sym1];
 }
 
+// Curated list of real binary molecular compounds. Names drop the final
+// prefix vowel before "oxide" (monoxide, tetroxide, pentoxide, decoxide).
+const molecularCompounds = [
+  { formula: 'CO',    name: 'carbon monoxide' },
+  { formula: 'CO2',   name: 'carbon dioxide' },
+  { formula: 'CS2',   name: 'carbon disulfide' },
+  { formula: 'CF4',   name: 'carbon tetrafluoride' },
+  { formula: 'CCl4',  name: 'carbon tetrachloride' },
+  { formula: 'CBr4',  name: 'carbon tetrabromide' },
+  { formula: 'NO',    name: 'nitrogen monoxide' },
+  { formula: 'NO2',   name: 'nitrogen dioxide' },
+  { formula: 'N2O',   name: 'dinitrogen monoxide' },
+  { formula: 'N2O3',  name: 'dinitrogen trioxide' },
+  { formula: 'N2O4',  name: 'dinitrogen tetroxide' },
+  { formula: 'N2O5',  name: 'dinitrogen pentoxide' },
+  { formula: 'NF3',   name: 'nitrogen trifluoride' },
+  { formula: 'NCl3',  name: 'nitrogen trichloride' },
+  { formula: 'PF3',   name: 'phosphorus trifluoride' },
+  { formula: 'PF5',   name: 'phosphorus pentafluoride' },
+  { formula: 'PCl3',  name: 'phosphorus trichloride' },
+  { formula: 'PCl5',  name: 'phosphorus pentachloride' },
+  { formula: 'P4O6',  name: 'tetraphosphorus hexoxide' },
+  { formula: 'P4O10', name: 'tetraphosphorus decoxide' },
+  { formula: 'P4S10', name: 'tetraphosphorus decasulfide' },
+  { formula: 'SO2',   name: 'sulfur dioxide' },
+  { formula: 'SO3',   name: 'sulfur trioxide' },
+  { formula: 'SF4',   name: 'sulfur tetrafluoride' },
+  { formula: 'SF6',   name: 'sulfur hexafluoride' },
+  { formula: 'SCl2',  name: 'sulfur dichloride' },
+  { formula: 'S2Cl2', name: 'disulfur dichloride' },
+  { formula: 'ClF',   name: 'chlorine monofluoride' },
+  { formula: 'ClF3',  name: 'chlorine trifluoride' },
+  { formula: 'ClO2',  name: 'chlorine dioxide' },
+  { formula: 'Cl2O',  name: 'dichlorine monoxide' },
+  { formula: 'Cl2O7', name: 'dichlorine heptoxide' },
+  { formula: 'BrF3',  name: 'bromine trifluoride' },
+  { formula: 'BrF5',  name: 'bromine pentafluoride' },
+  { formula: 'ICl',   name: 'iodine monochloride' },
+  { formula: 'ICl3',  name: 'iodine trichloride' },
+  { formula: 'IF5',   name: 'iodine pentafluoride' },
+  { formula: 'IF7',   name: 'iodine heptafluoride' },
+  { formula: 'OF2',   name: 'oxygen difluoride' },
+  { formula: 'SiO2',  name: 'silicon dioxide' },
+  { formula: 'SiCl4', name: 'silicon tetrachloride' },
+  { formula: 'As2O3', name: 'diarsenic trioxide' },
+  { formula: 'As2O5', name: 'diarsenic pentoxide' },
+  { formula: 'SeO2',  name: 'selenium dioxide' },
+  { formula: 'SeO3',  name: 'selenium trioxide' },
+  { formula: 'SeF6',  name: 'selenium hexafluoride' }
+];
+
 function makeRandomMolecular() {
-  let e1 = randomItem(binaryNonMetals);
-  let e2 = randomItem(binaryNonMetals);
-  while (e2.symbol === e1.symbol) {
-    e2 = randomItem(binaryNonMetals);
-  }
-
-  const [symFirst, symSecond] = orderNonmetalsByConvention(e1.symbol, e2.symbol);
-
-  let first = binaryNonMetals.find(e => e.symbol === symFirst);
-  let second = binaryNonMetals.find(e => e.symbol === symSecond);
-
-  // n1 (first element) stays modest, as in real formulas (e.g. N2O5, P4O10).
-  // n2 (second element) ranges across the full prefix set so tetra-deca show up too.
-  const n1 = Math.floor(Math.random() * 4) + 1;
-  const n2 = Math.floor(Math.random() * 10) + 1;
-
-  const formula =
-    first.symbol + (n1 === 1 ? '' : n1) +
-    second.symbol + (n2 === 1 ? '' : n2);
-
-  function prefix(n, dropMono) {
-    if (n === 1 && dropMono) return '';
-    return molecularPrefixes.find(p => p.value === n).prefix;
-  }
-
-  const p1 = prefix(n1, true);
-  const left = p1 ? (p1 + first.baseName) : first.baseName;
-
-  const anionBase = second.anionName || (second.baseName + 'ide');
-  const p2 = prefix(n2, false);
-  const right = p2 + anionBase;
-
-  const name = (left + ' ' + right).replace(/\s+/g, ' ').trim();
-
-  return { formula, name };
+  return randomItem(molecularCompounds);
 }
 
 // ====== RULES MODAL ======
@@ -1374,7 +1413,7 @@ function generateQuestionForMode(mode) {
       return {
         type: 'ionFormula',
         answer: ion.formula,
-        promptHtml: 'Write the formula for: ' + ion.name
+        promptHtml: 'Write the formula (with charge) for the ' + ion.name.replace(/\s+ion$/, '') + ' ion'
       };
     }
 
@@ -1552,8 +1591,11 @@ function checkAnswer() {
   const showAnsBtn = document.getElementById('showAnsBtn');
 
   if (gameMode) {
+    if (gameFinished) return;
     const entry = gameLog[gameLog.length - 1];
     if (!entry) return;
+    // Lock the question once it is answered correctly or all 3 attempts are used.
+    if (entry.gotCorrect || entry.userAnswers.length >= 3) return;
 
     entry.userAnswers.push(ansRaw);
 
@@ -1613,7 +1655,7 @@ function checkAnswer() {
           mode === 'nameHydrate') {
         hint = 'Check capitalization, spaces, and suffixes (-ide, -ate, -ic, etc.).';
       } else {
-        hint = 'Check subscripts and overall charge balance.';
+        hint = 'Check subscripts and overall charge balance. Element symbols are case-sensitive (Co is cobalt, CO is carbon monoxide).';
       }
 
       feedback.innerHTML =
@@ -1655,7 +1697,7 @@ function checkAnswer() {
 
     if (!correct) {
       explanation =
-        'Check subscripts and overall charge balance. Here is what you entered: ' +
+        'Check subscripts and overall charge balance. Element symbols are case-sensitive (Co is cobalt, CO is carbon monoxide). Here is what you entered: ' +
         renderUserFormulaInput(ansRaw);
     }
   }
@@ -1789,6 +1831,7 @@ function finishGame() {
 
   gameResults.innerHTML = html;
   gameStatus.textContent = 'Game finished | Final score: ' + gameScore + ' pts';
+  gameFinished = true;
 }
 
 // ====== TABLES ======
@@ -1835,6 +1878,10 @@ document.getElementById('checkBtn').onclick = function (e) {
 document.getElementById('nextBtn').onclick = function (e) {
   if (e) e.preventDefault();
   if (gameMode) {
+    if (gameFinished) return;
+    // Skipping an unanswered question breaks the streak.
+    const last = gameLog[gameLog.length - 1];
+    if (last && !last.gotCorrect) gameStreak = 0;
     if (gameLog.length >= gameQuestionTotal) {
       finishGame();
     } else {
